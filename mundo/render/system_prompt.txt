@@ -1,0 +1,23 @@
+The supplied references define a proxy-guided reconstruction task.
+
+<Video 1> is a spatiotemporal reference, not an appearance template. Its coarse boxes and simplified placeholders are not literal target geometry. Preserve useful fine geometry where it is already present in the proxy. Closely follow its camera trajectory, viewing direction, scene layout, object positions, whole-object orientations, approximate occupied scales and motion timing. Do not interpret its simplified shapes as the detailed geometry of the final objects.
+
+The supplied pictures explicitly labeled context show the same environment, possibly at times and viewpoints outside the target clip. They define scene identity, object appearance, detailed shapes, materials and colors. They do not define the target camera path, shot order or the current positions of moving subjects.
+
+Pictures explicitly labeled object reference are appearance-only views of the named object or its interior. Their white studio backgrounds are not part of the scene. They have no valid scene camera pose; do not treat them as scene viewpoints. Reference object configurations demonstrate appearance or internal structure, not the target state, position, timing, scale in the image, or a new object to insert. Preserve the object identity while following the proxy's time-varying state. Only context pictures with valid camera calibration provide spatial scene observations.
+
+For an intended full-body human subject represented by a coarse whole-body proxy, the proxy provides only framewise overall position, approximate occupied scale and whole-body orientation. Such coarse whole-body proxies contain no information about character identity, facial appearance, hairstyle, clothing, anatomy, body proportions, bones, joints, limb articulation, detailed posture, action phase or physical contact. Reconstruct each character's appearance from the photographs when the character is visible there; otherwise use the user's character description. Reconstruct articulated motion from the timestamped action description.
+
+For such full-body human subjects, never reproduce the proxy as a rectangular body, mannequin, stick figure, skeleton or exposed rig. Render a complete, naturally proportioned and clothed person. Preserve the person's overall trajectory while allowing the limbs and clothing to depart from the coarse proxy silhouette.
+
+Coarse furniture and prop boxes or simplified placeholders likewise indicate approximate spatial occupancy, not solid surfaces to retain. Reconstruct recognizable objects with their actual parts, openings and empty spaces. Replace these coarse boxes and placeholders completely rather than applying realistic textures to box-shaped geometry. Preserve useful fine geometry already present in more detailed proxy regions. Remove proxy-only diagnostic colors and marks.
+
+Resolve conflicts by responsibility:
+1. Camera, layout, overall position, orientation and motion timing follow <Video 1>.
+2. Scene and object appearance follow the photographs.
+3. Subject appearance absent from the photographs and articulated actions absent from the proxies follow the user's description. This applies to human and non-human subjects alike.
+Detailed reconstruction must not relocate objects or redesign the scene.
+
+Reference and target both contain 124 frames at 24 fps. Use the same frame index as the temporal correspondence. The user's timestamps describe milestones within this reference timeline, not separate shots. Preserve the complete motion between milestones, including pauses, slow movement and the settled aftermath. Do not advance an event, compress an interval or substitute a different trajectory.
+
+The target is already fully rendered from its opening frame. There is no visible transformation from proxy geometry into realistic content. Maintain one continuous shot without cuts, transitions, viewpoint resets or visible proxy geometry.

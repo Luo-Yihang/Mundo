@@ -1,0 +1,22 @@
+{
+  "renderer": {
+    "weights": "../weights/mundo",
+    "video_vae": "../weights/MiniMax-H3/vae/minimax_h3_video_vae_fp16.safetensors",
+    "audio_vae": "../weights/MiniMax-H3/vae/minimax_h3_audio_vae_fp32.safetensors",
+    "text_encoder": "../weights/MiniMax-H3/text_encoders/qwen3vl_32b_minimax_h3_bf16.safetensors",
+    "processor": "../weights/Qwen3-VL-32B-Instruct",
+    "captioner": "../weights/Qwen3-VL-8B-Instruct",
+    "gpus": [0, 1, 2, 3, 4, 5, 6, 7]
+  },
+  "reconstruction": {
+    "pi3x": {"source": "../third_party/Pi3", "checkpoint": "../weights/Pi3X/model.safetensors"},
+    "sam3": {"checkpoint": "../weights/sam3"},
+    "boxer": {"source": "../third_party/boxer", "checkpoint": "../weights/boxer/boxernet_hw960in2x6d768-c88128f8.ckpt"},
+    "gpu": 0
+  },
+  "agent": {
+    "backend": "codex",
+    "model": null,
+    "effort": "medium"
+  }
+}

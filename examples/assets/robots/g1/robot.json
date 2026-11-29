@@ -1,0 +1,107 @@
+{
+ "name": "Unitree G1 humanoid robot",
+ "height": 1.32,
+ "identity": "a silver-grey humanoid robot about 1.3 metres tall with a black head and three-finger dexterous hands, standing on two legs",
+ "gait": "walks on two flat feet with natural alternating steps, each foot planted on the floor before the other lifts, its arms swinging gently",
+ "walk": {
+  "model": "walk/scene.xml",
+  "policy": "walk/motion.pt",
+  "gait_period": 0.8,
+  "limits": {
+   "vx": [
+    -0.3,
+    0.6
+   ],
+   "vy": [
+    -0.25,
+    0.25
+   ],
+   "wz": [
+    -0.8,
+    0.8
+   ]
+  },
+  "simulation_dt": 0.002,
+  "control_decimation": 10,
+  "kps": [
+   100,
+   100,
+   100,
+   150,
+   40,
+   40,
+   100,
+   100,
+   100,
+   150,
+   40,
+   40
+  ],
+  "kds": [
+   2,
+   2,
+   2,
+   4,
+   2,
+   2,
+   2,
+   2,
+   2,
+   4,
+   2,
+   2
+  ],
+  "default_angles": [
+   -0.1,
+   0.0,
+   0.0,
+   0.3,
+   -0.2,
+   0.0,
+   -0.1,
+   0.0,
+   0.0,
+   0.3,
+   -0.2,
+   0.0
+  ],
+  "ang_vel_scale": 0.25,
+  "dof_pos_scale": 1.0,
+  "dof_vel_scale": 0.05,
+  "action_scale": 0.25,
+  "cmd_scale": [
+   2.0,
+   2.0,
+   0.25
+  ],
+  "num_obs": 47
+ },
+ "body": {
+  "model": "body/g1_with_hands.xml",
+  "meshes": "body_meshes.npz",
+  "stand_key": "stand",
+  "hidden_in_first_person": [
+   "head_link"
+  ],
+  "eye": {
+   "body": "torso_link",
+   "pos": [
+    0.0576235,
+    0.01753,
+    0.42987
+   ],
+   "pitch": 12,
+   "focal": 400.0
+  },
+  "arms": {
+   "shoulder_pitch": 0.2,
+   "swing": 0.7,
+   "shoulder_roll": 0.18,
+   "elbow": 0.9
+  }
+ },
+ "references": [
+  "reference_a.jpg",
+  "reference_b.jpg"
+ ]
+}

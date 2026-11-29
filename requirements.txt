@@ -1,0 +1,18 @@
+numpy>=2.0
+scipy
+pillow
+opencv-python-headless
+shapely>=2.0
+mujoco>=3.13,<4
+PyOpenGL
+safetensors
+transformers>=5.15
+accelerate
+av
+huggingface_hub
+
+# third_party/Pi3 and third_party/boxer
+plyfile
+einops
+tqdm
+dill
