@@ -195,9 +195,9 @@ If you find our repo useful for your research, please consider citing our paper:
 
 ```bibtex
 @article{luo2026mundo,
-    title   = {Mundo: Towards Customizable World Models},
-    author  = {Yihang Luo and Zunnan Xu and Shangchen Zhou and Yushi Lan and Kang Liao and Zerui Gong and Xiao-Ming Wu and Qingyi Tao and Zhonghua Wu and Bixuan Jin and Fei Wang and Zhi Hou and Xiaogang Wang and Xingang Pan and Chen Change Loy},
-    journal = {arXiv preprint arXiv:2611.37932},
-    year    = {2026}
+  title={Mundo: Towards Customizable World Models},
+  author={Luo, Yihang and Xu, Zunnan and Zhou, Shangchen and Lan, Yushi and Liao, Kang and Gong, Zerui and Wu, Xiao-Ming and Tao, Qingyi and Wu, Zhonghua and Jin, Bixuan and Wang, Fei and Hou, Zhi and Wang, Xiaogang and Pan, Xingang and Loy, Chen Change},
+  journal={arXiv preprint arXiv:2611.37932},
+  year={2026}
 }
 ```
