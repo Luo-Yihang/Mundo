@@ -140,7 +140,11 @@ def main(argv=None):
         p.error(f"{args.command} needs {', '.join(missing)}")
     tick = time.perf_counter()
     commands = dict(explore=explore, reconstruct=reconstruct, preview=preview, render=render)
-    commands[args.command](args, config.load(args.config))
+    try:
+        settings = config.load(args.config)
+    except (OSError, ValueError) as error:
+        p.error(f"could not load settings: {error}")
+    commands[args.command](args, settings)
     print(f"{args.command} finished in {time.perf_counter() - tick:.0f}s", flush=True)
 
 
