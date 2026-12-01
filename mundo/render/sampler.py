@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import time
 import traceback
 from datetime import timedelta
@@ -208,6 +209,21 @@ def write_video(rgb, path):
             container.mux(packet)
 
 
+def prepared_chunks(request):
+    """Find numbered chunk folders in playback order and reject incomplete requests."""
+    indexed = sorted(
+        (int(folder.name.removeprefix("chunk_")), folder)
+        for folder in request.glob("chunk_*")
+        if folder.is_dir() and re.fullmatch(r"chunk_[0-9]+", folder.name)
+    )
+    for expected, (index, folder) in enumerate(indexed):
+        if index != expected:
+            raise ValueError(f"expected chunk {expected}, found {folder.name}; chunk numbers must be consecutive")
+        if not (folder / "conditions.pt").is_file():
+            raise ValueError(f"chunk {index} has no conditions.pt: {folder}")
+    return [folder for _, folder in indexed]
+
+
 @torch.no_grad()
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -217,7 +233,7 @@ def main():
     p.add_argument("--seed", type=int, default=42, help="chunk k is sampled with seed + k")
     args = p.parse_args()
     request = Path(args.request)
-    folders = sorted(f.parent for f in request.glob("chunk_*/conditions.pt"))
+    folders = prepared_chunks(request)
     if not folders:
         raise SystemExit(f"{request} has no prepared chunks")
     world, rank = int(os.environ.get("WORLD_SIZE", 1)), int(os.environ.get("RANK", 0))
