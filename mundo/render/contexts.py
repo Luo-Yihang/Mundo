@@ -99,7 +99,7 @@ class Selector:
             if scene.depth is None
             else np.stack(
                 [
-                    scene.depth_K[j] @ np.linalg.inv(scene.K[j]) @ np.linalg.inv(_crop_matrix(scene, j))
+                    scene.depth_K[j] @ np.linalg.inv(self.K[j])
                     for j in range(len(scene))
                 ]
             )
@@ -397,15 +397,4 @@ def _coverage(best, second, weight):
         coverage=round(float((best * weight).sum()), 4),
         second_view=round(float((second * weight).sum()), 4),
         visible=round(float(((best > 0) * weight).sum()), 4),
-    )
-
-
-def _crop_matrix(scene, j):
-    """Pixel transform from the original image of photo j to its model image."""
-    from ..scene import crop_4x3
-
-    x0, y0, cw, _ = crop_4x3(*scene.sizes[j])
-    r = W / cw
-    return np.array([[r, 0, (r - 1) / 2], [0, r, (r - 1) / 2], [0, 0, 1]]) @ np.array(
-        [[1, 0, -x0], [0, 1, -y0], [0, 0, 1.0]]
     )
