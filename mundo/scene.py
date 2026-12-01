@@ -59,10 +59,10 @@ class Scene:
         return im.crop((x0, y0, x0 + cw, y0 + ch)).resize((W, H), Image.LANCZOS)
 
     def save(self, folder, copy_images=False):
-        """Write the bundle; with `copy_images` the photos are copied into it (images/), so the folder stands alone."""
+        """Write the bundle, referencing source photos unless `copy_images` makes it standalone."""
         folder = Path(folder)
         folder.mkdir(parents=True, exist_ok=True)
-        images = [str(p) for p in self.images]
+        images = [str(p.absolute()) for p in self.images]
         if copy_images:
             (folder / "images").mkdir(exist_ok=True)
             images = [f"images/{i:04d}{p.suffix.lower()}" for i, p in enumerate(self.images)]
