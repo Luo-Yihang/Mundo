@@ -121,5 +121,8 @@ class Scene:
 
 def _plain(path, size):
     """Whether the file's pixels are the image the reconstruction saw: no EXIF rotation, the recorded size."""
-    with Image.open(path) as im:
-        return im.getexif().get(274, 1) == 1 and list(im.size) == list(size)
+    try:
+        with Image.open(path) as im:
+            return im.getexif().get(274, 1) == 1 and list(im.size) == list(size)
+    except OSError:
+        return False
