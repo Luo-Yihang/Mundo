@@ -78,12 +78,15 @@ def link_or_copy(source, target):
 
     source, target = Path(source), Path(target)
     target.parent.mkdir(parents=True, exist_ok=True)
-    if target.exists():
-        target.unlink()
-    try:
-        os.link(source, target)
-    except OSError:
-        shutil.copyfile(source, target)
+    if source.exists() and target.exists() and source.samefile(target):
+        return target
+    with tempfile.TemporaryDirectory(prefix=f"{target.name}.", dir=target.parent) as directory:
+        temporary = Path(directory) / target.name
+        try:
+            os.link(source, temporary)
+        except OSError:
+            shutil.copyfile(source, temporary)
+        os.replace(temporary, target)
     return target
 
 
