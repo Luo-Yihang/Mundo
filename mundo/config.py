@@ -34,4 +34,17 @@ def load(path=None) -> dict:
 def visible(gpus) -> str:
     """CUDA_VISIBLE_DEVICES of a child process that runs on `gpus`, which index the devices this process sees."""
     seen = os.environ.get("CUDA_VISIBLE_DEVICES")
-    return ",".join(seen.split(",")[g] if seen else str(g) for g in gpus)
+    devices = None
+    if seen is not None:
+        devices = []
+        for device in seen.split(","):
+            if not device or device.startswith("-"):
+                break
+            devices.append(device)
+
+    selected = []
+    for gpu in gpus:
+        if type(gpu) is not int or gpu < 0 or (devices is not None and gpu >= len(devices)):
+            raise ValueError(f"GPU index {gpu} is not available with CUDA_VISIBLE_DEVICES={seen!r}")
+        selected.append(str(gpu) if devices is None else devices[gpu])
+    return ",".join(selected)
