@@ -220,7 +220,8 @@ class Selector:
                     np.clip((A[1, 1] * v + A[1, 2]).round().astype(int), 0, hd - 1),
                     np.clip((A[0, 0] * u + A[0, 2]).round().astype(int), 0, wd - 1),
                 ]
-                visible &= ~(np.isfinite(real) & (z > real * 1.15 + 0.2))
+                has_depth = np.isfinite(real) & (real > 0)
+                visible &= ~(has_depth & (z > real * 1.15 + 0.2))
             if not visible.any():
                 continue
             idx, u, v, z = idx[visible], u[visible], v[visible], z[visible]
