@@ -67,7 +67,9 @@ class Scene:
             (folder / "images").mkdir(exist_ok=True)
             images = [f"images/{i:04d}{p.suffix.lower()}" for i, p in enumerate(self.images)]
             for source, name in zip(self.images, images):
-                shutil.copyfile(source, folder / name)
+                destination = folder / name
+                if not destination.is_file() or not source.samefile(destination):
+                    shutil.copyfile(source, destination)
         (folder / "scene.json").write_text(json.dumps(self.proxy))
         (folder / "views.json").write_text(json.dumps(images, indent=1))
         arrays = dict(c2w=self.c2w, K=self.K, sizes=self.sizes)
