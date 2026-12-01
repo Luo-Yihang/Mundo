@@ -50,8 +50,12 @@ def load_models(checkpoint):
 
 def wait_for_inputs(geometry, plan):
     """Block until the geometry and the plan, which other stages write meanwhile, both exist."""
+    geometry, plan = Path(geometry), Path(plan)
+    geometry_failed = geometry.with_name(geometry.name + ".failed")
     start = time.monotonic()
-    while not (Path(geometry).exists() and Path(plan).exists()):
+    while not (geometry.exists() and plan.exists()):
+        if geometry_failed.exists():
+            raise SystemExit("Inputs never arrived: geometry preparation failed")
         if Path(str(plan) + ".failed").exists() or time.monotonic() - start > INPUT_WAIT_SECONDS:
             raise SystemExit("Inputs never arrived: geometry or vocabulary is missing")
         time.sleep(0.1)

@@ -206,13 +206,22 @@ def stages(images, run, settings, prompt, cameras):
             planning = pool.submit(stage, "plan", planned)
             masks = pool.submit(stage, "masks", segment)
             boxes = pool.submit(stage, "boxes", detect)
-            if cameras:
-                stage("geometry", lambda: supplied_geometry(cameras, manifest, run / "geometry"))
-            else:
-                stage("geometry", estimate)
-            scene_plan = planning.result()
-            raw = run / "geometry/geometry.npz"
-            geometry, frame = stage("frame", lambda: canonical_geometry(raw, scene_plan, run / "canonical"))
+            try:
+                if cameras:
+                    stage("geometry", lambda: supplied_geometry(cameras, manifest, run / "geometry"))
+                else:
+                    stage("geometry", estimate)
+                scene_plan = planning.result()
+                raw = run / "geometry/geometry.npz"
+                geometry, frame = stage("frame", lambda: canonical_geometry(raw, scene_plan, run / "canonical"))
+            except BaseException:
+                failed = run / "canonical/geometry.npz.failed"
+                try:
+                    failed.parent.mkdir(parents=True, exist_ok=True)
+                    failed.touch()
+                except OSError:
+                    pass
+                raise
             masks.result()
             stage("lift masks", lambda: lift_masks(proposals, geometry, read_json(manifest)["scene_id"]))
             boxes.result()
