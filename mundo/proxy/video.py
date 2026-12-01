@@ -6,6 +6,7 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
+from tempfile import TemporaryDirectory
 from pathlib import Path
 
 import numpy as np
@@ -179,10 +180,19 @@ def open_sky(proxy, c2w, reach=60.0):
     return None
 
 
+
+def _encode(frames, out, cmd):
+    target = Path(out)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix=".mundo-video-", dir=target.parent) as temp:
+        staged = Path(temp) / target.name
+        subprocess.run([*cmd, str(staged)], input=np.ascontiguousarray(frames).tobytes(), check=True)
+        staged.replace(target)
+
+
 def encode_lossless(frames, out, ffmpeg=None):
     """Lossless RGB H.264, the form the proxy condition is read back in."""
     ffmpeg = ffmpeg or os.environ.get("FFMPEG") or shutil.which("ffmpeg")
-    Path(out).parent.mkdir(parents=True, exist_ok=True)
     cmd = [
         ffmpeg,
         "-v",
@@ -205,9 +215,8 @@ def encode_lossless(frames, out, ffmpeg=None):
         "0",
         "-preset",
         "veryfast",
-        str(out),
     ]
-    subprocess.run(cmd, input=np.ascontiguousarray(frames).tobytes(), check=True)
+    _encode(frames, out, cmd)
 
 
 def read_video(path, ffmpeg=None):
@@ -220,7 +229,6 @@ def read_video(path, ffmpeg=None):
 def encode_preview(frames, out, ffmpeg=None):
     """An ordinary H.264 file of the frames, for showing the proxy to people (players do not read the lossless form)."""
     ffmpeg = ffmpeg or os.environ.get("FFMPEG") or shutil.which("ffmpeg")
-    Path(out).parent.mkdir(parents=True, exist_ok=True)
     cmd = [
         ffmpeg,
         "-v",
@@ -245,6 +253,5 @@ def encode_preview(frames, out, ffmpeg=None):
         "yuv420p",
         "-movflags",
         "+faststart",
-        str(out),
     ]
-    subprocess.run(cmd, input=np.ascontiguousarray(frames).tobytes(), check=True)
+    _encode(frames, out, cmd)
