@@ -5,9 +5,11 @@ downsized to `long_edge` pixels with their aspect ratio kept. The manifest input
 view, the image or video frame it comes from and how its pixels map to the pixels of that source.
 """
 
+import os
 from pathlib import Path
 import re
 import shutil
+import tempfile
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageOps
@@ -78,37 +80,45 @@ def prepare_input(source, output, *, max_frames, long_edge):
         files = None
         indices, images, fps = _video_frames(source, max_frames)
         origin = dict(kind="video", source_file=str(source), fps=fps)
-    (output / "images").mkdir(parents=True, exist_ok=True)
-    paths, views = [], []
-    for index, (source_index, image) in enumerate(zip(indices, images)):
-        source_size = image.size
-        image = _resize(image, long_edge)
-        path = output / "images" / f"{index:04d}.jpg"
-        # a JPEG that already is the view (small enough, no EXIF rotation) is copied, not encoded a second time
-        if (
-            files
-            and files[index].suffix.lower() in {".jpg", ".jpeg"}
-            and image.size == source_size
-            and Image.open(files[index]).getexif().get(274, 1) == 1
-        ):
-            shutil.copyfile(files[index], path)
-        else:
-            image.save(path, quality=95, subsampling=0)
-        paths.append(path.relative_to(output).as_posix())
-        sx, sy = image.width / source_size[0], image.height / source_size[1]
-        views.append(
-            dict(
-                frame=index,
-                source_frame=int(source_index),  # index among the sorted images, or frame of the video
-                size=list(image.size),
-                source_size=list(source_size),
-                # source pixel -> view pixel, both with integer coordinates at pixel centres
-                pixel_transform=[[sx, 0, (sx - 1) / 2], [0, sy, (sy - 1) / 2], [0, 0, 1]],
+    output.mkdir(parents=True, exist_ok=True)
+    # Complete decoding and validation before replacing an existing input set.
+    with tempfile.TemporaryDirectory(prefix="prepare-views-", dir=output) as directory:
+        staging = Path(directory)
+        paths, views = [], []
+        for index, (source_index, image) in enumerate(zip(indices, images)):
+            source_size = image.size
+            image = _resize(image, long_edge)
+            name = f"{index:04d}.jpg"
+            path = staging / name
+            # a JPEG that already is the view (small enough, no EXIF rotation) is copied, not encoded a second time
+            if (
+                files
+                and files[index].suffix.lower() in {".jpg", ".jpeg"}
+                and image.size == source_size
+                and Image.open(files[index]).getexif().get(274, 1) == 1
+            ):
+                shutil.copyfile(files[index], path)
+            else:
+                image.save(path, quality=95, subsampling=0)
+            paths.append(f"images/{name}")
+            sx, sy = image.width / source_size[0], image.height / source_size[1]
+            views.append(
+                dict(
+                    frame=index,
+                    source_frame=int(source_index),  # index among the sorted images, or frame of the video
+                    size=list(image.size),
+                    source_size=list(source_size),
+                    # source pixel -> view pixel, both with integer coordinates at pixel centres
+                    pixel_transform=[[sx, 0, (sx - 1) / 2], [0, sy, (sy - 1) / 2], [0, 0, 1]],
+                )
             )
-        )
-    if len({tuple(view["size"]) for view in views}) != 1:
-        raise ValueError("Input images have differing aspect ratios; all views must have the same size")
-    write_json(output / "input.json", dict(scene_id=scene_id, source=origin, image_paths=paths, frames=views))
+        if len({tuple(view["size"]) for view in views}) != 1:
+            raise ValueError("Input images have differing aspect ratios; all views must have the same size")
+        write_json(staging / "input.json", dict(scene_id=scene_id, source=origin, image_paths=paths, frames=views))
+        (output / "images").mkdir(exist_ok=True)
+        for path in paths:
+            os.replace(staging / Path(path).name, output / path)
+        os.replace(staging / "input.json", output / "input.json")
     return output / "input.json"
 
 
