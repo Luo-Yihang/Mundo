@@ -49,6 +49,8 @@ def piece(weight, dim, rank, gpus, groups):
 
 
 def prepare(base, lora, out, gpus=8):
+    if type(gpus) is not int or gpus not in (1, 2, 4, 8):
+        raise ValueError(f"renderer weights support 1, 2, 4 or 8 GPU shards, got {gpus}")
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     with safe_open(str(base), "pt") as handle:
