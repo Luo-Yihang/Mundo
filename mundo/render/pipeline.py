@@ -178,6 +178,15 @@ def sample(out, models, gpus, steps=32, seed=42):
 def render(scene, c2w, K, out, models, gpus, *, steps=32, seed=42, **request):
     """Render the scene along a camera trajectory: prepare + sample. Returns the video file."""
     out = Path(out)
+    if not gpus:
+        raise ValueError("renderer.gpus must contain at least one GPU index")
+    metadata = Path(models["weights"]) / "meta.json"
+    prepared_gpus = json.loads(metadata.read_text(encoding="utf-8"))["gpus"]
+    if prepared_gpus != len(gpus):
+        raise ValueError(
+            f"the weights are sliced for {prepared_gpus} GPUs, but renderer.gpus lists {len(gpus)}; "
+            "prepare weights with a matching --gpus count"
+        )
     with workspace(out) as work:
         record = prepare(scene, c2w, K, work, models, device=f"cuda:{gpus[0]}", **request)
         sample(work, models, gpus, steps, seed)
