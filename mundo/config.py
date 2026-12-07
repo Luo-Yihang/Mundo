@@ -28,7 +28,13 @@ def load(path=None) -> dict:
             return str(path.parent / value)
         return value
 
-    return resolve(json.loads(path.read_text()))
+    try:
+        settings = json.loads(path.read_text(encoding="utf-8"))
+    except (json.JSONDecodeError, UnicodeError) as error:
+        raise ValueError(f"{path}: {error}") from error
+    if not isinstance(settings, dict):
+        raise ValueError(f"{path}: expected a JSON object")
+    return resolve(settings)
 
 
 def visible(gpus) -> str:
