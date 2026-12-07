@@ -40,6 +40,9 @@ def reference_image(path):
 
 def write_chunks(scene, selections, prompts, frames, out, references=()):
     """Write the chunk folders of a request; `frames` are the proxy frames of the whole trajectory."""
+    prompts = list(prompts)
+    if len(prompts) != len(selections):
+        raise ValueError(f"expected {len(selections)} chunk prompts, got {len(prompts)}")
     (out / "contexts").mkdir(parents=True, exist_ok=True)
     pictures = []
     for k, source in enumerate(references):
@@ -102,6 +105,8 @@ def prepare(
         selections = given(contexts, chunks, len(scene), CONTEXTS - len(references))
     if frames is None:
         frames = render_frames(scene.proxy, c2w, K, open_sky(scene.proxy, c2w))
+    elif len(frames) != len(c2w):
+        raise ValueError(f"expected {len(c2w)} proxy frames, got {len(frames)}")
     encode_preview(frames, out / "proxy.mp4")
 
     if write is not None:
