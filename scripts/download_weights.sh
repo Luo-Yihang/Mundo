@@ -20,5 +20,16 @@ hf download yyfz233/Pi3X --local-dir weights/Pi3X
 hf download facebook/sam3 --local-dir weights/sam3
 hf download facebook/boxer boxernet_hw960in2x6d768-c88128f8.ckpt dinov3_vits16plus_pretrain_lvd1689m-4057cbaa.pth \
     owlv2-base-patch16-ensemble.pt --local-dir weights/boxer
-git clone https://github.com/yyfz/Pi3 third_party/Pi3
-git clone https://github.com/facebookresearch/boxer third_party/boxer
+clone_source() {
+    local url=$1 destination=$2 existing
+    if [ -e "$destination/.git" ]; then
+        existing=$(git -C "$destination" rev-parse --show-toplevel)
+        if [ "$existing" = "$(cd "$destination" && pwd -P)" ]; then
+            printf 'Using existing checkout in %s\n' "$destination"
+            return
+        fi
+    fi
+    git clone "$url" "$destination"
+}
+clone_source https://github.com/yyfz/Pi3 third_party/Pi3
+clone_source https://github.com/facebookresearch/boxer third_party/boxer
