@@ -102,6 +102,20 @@ def explore(args, settings):
     render(args, settings)
 
 
+def positive_int(text):
+    value = int(text)
+    if value < 1:
+        raise argparse.ArgumentTypeError("must be a positive integer")
+    return value
+
+
+def horizontal_fov(text):
+    value = float(text)
+    if not 0 < value < 180:
+        raise argparse.ArgumentTypeError("must be greater than 0 and less than 180 degrees")
+    return value
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="mundo", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("command", choices=["explore", "reconstruct", "preview", "render"])
@@ -119,9 +133,9 @@ def main(argv=None):
         "--trajectory", help="camera trajectory: key cameras (JSON); designed in the proxy world when not given"
     )
     g.add_argument(
-        "--chunks", type=int, default=1, help="video length: 124 frames for one chunk, 90 more for each further one"
+        "--chunks", type=positive_int, default=1, help="video length: 124 frames for one chunk, 90 more for each further one"
     )
-    g.add_argument("--hfov", type=float, default=70.0, help="horizontal field of view of the video, degrees")
+    g.add_argument("--hfov", type=horizontal_fov, default=70.0, help="horizontal field of view of the video, degrees")
     g = p.add_argument_group("rendering")
     g.add_argument(
         "--proxy",
@@ -132,7 +146,7 @@ def main(argv=None):
     g.add_argument(
         "--contexts", help="context views of every chunk (JSON); selected along the trajectory when not given"
     )
-    g.add_argument("--steps", type=int, default=32, help="denoising steps")
+    g.add_argument("--steps", type=positive_int, default=32, help="denoising steps")
     g.add_argument("--seed", type=int, default=42)
     args = p.parse_args(argv)
     required = dict(explore=("images",), reconstruct=("images",), preview=("world",), render=("world",))[args.command]
