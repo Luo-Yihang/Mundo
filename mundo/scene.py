@@ -26,10 +26,10 @@ def crop_4x3(w0: int, h0: int):
 
 def model_K(K: np.ndarray, w0: int, h0: int) -> np.ndarray:
     """Intrinsics of the W x H model image cut from an original w0 x h0 image with intrinsics K."""
-    x0, y0, cw, _ = crop_4x3(w0, h0)
-    r = W / cw
+    x0, y0, cw, ch = crop_4x3(w0, h0)
+    sx, sy = W / cw, H / ch
     return (
-        np.array([[r, 0, (r - 1) / 2], [0, r, (r - 1) / 2], [0, 0, 1]])
+        np.array([[sx, 0, (sx - 1) / 2], [0, sy, (sy - 1) / 2], [0, 0, 1]])
         @ np.array([[1, 0, -x0], [0, 1, -y0], [0, 0, 1.0]])
         @ K
     )
