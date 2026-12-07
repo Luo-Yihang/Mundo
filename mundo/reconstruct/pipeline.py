@@ -112,13 +112,15 @@ def supplied_geometry(cameras, manifest, out):
     depth = np.stack(
         [
             np.asarray(
-                Image.fromarray(np.nan_to_num(given["depth"][i]).astype(np.float32)).resize(
+                Image.fromarray(given["depth"][i].astype(np.float32)).resize(
                     tuple(f["size"]), Image.NEAREST
                 )
             )
             for f, i in zip(frames, index)
         ]
     )
+    valid = np.isfinite(depth) & (depth > 0)
+    depth[~valid] = 0
     out.mkdir(parents=True, exist_ok=True)
     return save_arrays(
         out / "geometry.npz",
@@ -126,7 +128,7 @@ def supplied_geometry(cameras, manifest, out):
             K=K.astype(np.float32),
             c2w=given["c2w"][index].astype(np.float32),
             depth=depth,
-            valid=np.isfinite(depth) & (depth > 0),
+            valid=valid,
         ),
     )
 
