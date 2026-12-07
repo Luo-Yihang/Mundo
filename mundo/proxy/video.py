@@ -213,7 +213,23 @@ def encode_lossless(frames, out, ffmpeg=None):
 def read_video(path, ffmpeg=None):
     """(n, H, W, 3) uint8 frames of a video file, scaled to the model image."""
     ffmpeg = ffmpeg or os.environ.get("FFMPEG") or shutil.which("ffmpeg")
-    cmd = [ffmpeg, "-v", "error", "-i", str(path), "-vf", f"scale={W}:{H}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+    # Keep one frame per input picture so proxy frames stay aligned with camera matrices.
+    cmd = [
+        ffmpeg,
+        "-v",
+        "error",
+        "-i",
+        str(path),
+        "-vf",
+        f"scale={W}:{H}",
+        "-fps_mode",
+        "passthrough",
+        "-f",
+        "rawvideo",
+        "-pix_fmt",
+        "rgb24",
+        "-",
+    ]
     return np.frombuffer(subprocess.run(cmd, capture_output=True, check=True).stdout, np.uint8).reshape(-1, H, W, 3)
 
 
